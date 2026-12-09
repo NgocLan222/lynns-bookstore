@@ -1,10 +1,22 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, BookOpen, Coins, Headphones, Eye } from 'lucide-react';
 import { SERVER_URL } from '../../api/axiosClient';
 import './TheSach.css';
 
 const TheSach = ({ sach }) => {
+  const [loiAnh, setLoiAnh] = useState(false);
   const laSachNghe = sach.loai_sach === 'SACH_NOI';
+
+  useEffect(() => {
+    setLoiAnh(false);
+  }, [sach.anh_bia]);
+
+  const urlAnhBia = sach.anh_bia
+    ? sach.anh_bia.startsWith('http')
+      ? sach.anh_bia
+      : `${SERVER_URL}${sach.anh_bia}`
+    : '';
 
   const renderNhanBan = () => {
     if (sach.hinh_thuc_ban === 'MIEN_PHI') {
@@ -13,7 +25,7 @@ const TheSach = ({ sach }) => {
     if (sach.hinh_thuc_ban === 'TRON_QUYEN') {
       return (
         <span className="badge badge-full book-badge-pos">
-          <Coins size={13} /> Trọn quyển
+          <Coins size={13} /> Trọn quyển · {sach.gia_tron_quyen_xu} Xu
         </span>
       );
     }
@@ -27,8 +39,13 @@ const TheSach = ({ sach }) => {
   return (
     <Link to={`/sach/${sach.ma_sach}`} className="glass-card book-card">
       <div className="book-cover-wrap">
-        {sach.anh_bia ? (
-          <img src={`${SERVER_URL}${sach.anh_bia}`} alt={sach.tieu_de} className="book-cover-img" />
+        {urlAnhBia && !loiAnh ? (
+          <img
+            src={urlAnhBia}
+            alt={sach.tieu_de}
+            className="book-cover-img"
+            onError={() => setLoiAnh(true)}
+          />
         ) : (
           <div className="book-cover-placeholder">
             {laSachNghe ? <Headphones size={32} /> : <BookOpen size={32} />}

@@ -32,6 +32,7 @@ const ChiTietSach = () => {
   });
   const [dangMua, setDangMua] = useState(false);
   const [moRongMoTa, setMoRongMoTa] = useState(false);
+  const [loiAnhBia, setLoiAnhBia] = useState(false);
 
   const [sachGoiY, setSachGoiY] = useState({ cungTacGia: [], cungTheLoai: [] });
   const [tabGoiY, setTabGoiY] = useState('tat_ca');
@@ -58,6 +59,7 @@ const ChiTietSach = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setMoRongMoTa(false);
+    setLoiAnhBia(false);
     setTabGoiY('tat_ca');
     taiChiTiet();
   }, [id]);
@@ -139,6 +141,12 @@ const ChiTietSach = () => {
   const chuongDauTien = sach.danh_sach_chuong?.[0];
   const maTheLoaiChinh = sach.danh_sach_the_loai?.[0]?.ma_the_loai || sach.ma_the_loai;
 
+  const urlAnhBia = sach.anh_bia
+    ? sach.anh_bia.startsWith('http')
+      ? sach.anh_bia
+      : `${SERVER_URL}${sach.anh_bia}`
+    : '';
+
   const GIOI_HAN_MO_TA = 280;
   const moTaGoc = sach.mo_ta || 'Chưa có mô tả tóm tắt cho tác phẩm này.';
   const moTaQuaDai = moTaGoc.length > GIOI_HAN_MO_TA;
@@ -173,8 +181,12 @@ const ChiTietSach = () => {
 
       <div className="glass-card book-detail-hero">
         <div className="detail-cover">
-          {sach.anh_bia ? (
-            <img src={`${SERVER_URL}${sach.anh_bia}`} alt={sach.tieu_de} />
+          {urlAnhBia && !loiAnhBia ? (
+            <img
+              src={urlAnhBia}
+              alt={sach.tieu_de}
+              onError={() => setLoiAnhBia(true)}
+            />
           ) : (
             <div className="book-cover-placeholder">
               {laSachNghe ? <Headphones size={42} /> : <BookOpen size={42} />}
