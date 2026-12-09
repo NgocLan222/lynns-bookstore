@@ -55,24 +55,24 @@ const ReaderLayout = () => {
     }
   };
 
+  const taiDanhMucTheoKhuVuc = async (kv) => {
+    try {
+      const res = await axiosClient.get('/danh-muc/the-loai', {
+        params: { [kv.param]: kv.value },
+      });
+      setTheLoaiTheoKhuVuc((prev) => ({
+        ...prev,
+        [kv.key]: res.du_lieu || [],
+      }));
+    } catch {
+      // Bỏ qua nếu máy chủ đang khởi động
+    }
+  };
+
   useEffect(() => {
-    const taiDanhMucMenu = async () => {
-      try {
-        const ketQua = {};
-        await Promise.all(
-          KHU_VUC_MENU.map(async (kv) => {
-            const res = await axiosClient.get('/danh-muc/the-loai', {
-              params: { [kv.param]: kv.value },
-            });
-            ketQua[kv.key] = res.du_lieu || [];
-          })
-        );
-        setTheLoaiTheoKhuVuc(ketQua);
-      } catch {
-        // Bỏ qua nếu chưa có dữ liệu
-      }
-    };
-    taiDanhMucMenu();
+    KHU_VUC_MENU.forEach((kv) => {
+      taiDanhMucTheoKhuVuc(kv);
+    });
   }, []);
 
   useEffect(() => {
@@ -129,6 +129,11 @@ const ReaderLayout = () => {
   };
 
   const chuCaiDau = nguoiDung?.ho_ten?.trim()?.charAt(0)?.toUpperCase() || 'U';
+  const urlAnhDaiDien = nguoiDung?.anh_dai_dien
+    ? nguoiDung.anh_dai_dien.startsWith('http')
+      ? nguoiDung.anh_dai_dien
+      : `${SERVER_URL}${nguoiDung.anh_dai_dien}`
+    : '';
 
   return (
     <div className="reader-layout">
@@ -144,7 +149,12 @@ const ReaderLayout = () => {
               <div
                 key={kv.key}
                 className="nav-dropdown-wrap"
-                onMouseEnter={() => setKhuVucDangMo(kv.key)}
+                onMouseEnter={() => {
+                  setKhuVucDangMo(kv.key);
+                  if (!theLoaiTheoKhuVuc[kv.key]?.length) {
+                    taiDanhMucTheoKhuVuc(kv);
+                  }
+                }}
                 onMouseLeave={() => setKhuVucDangMo(null)}
               >
                 <Link to={`/kham-pha?${kv.param}=${kv.value}`} className="nav-link">
@@ -197,8 +207,8 @@ const ReaderLayout = () => {
                 >
                   <span className="header-avatar-wrap">
                     <span className="header-avatar-circle">
-                      {nguoiDung.anh_dai_dien ? (
-                        <img src={`${SERVER_URL}${nguoiDung.anh_dai_dien}`} alt={nguoiDung.ho_ten} />
+                      {urlAnhDaiDien ? (
+                        <img src={urlAnhDaiDien} alt={nguoiDung.ho_ten} />
                       ) : (
                         chuCaiDau
                       )}
@@ -253,8 +263,8 @@ const ReaderLayout = () => {
                       <>
                         <div className="panel-user-header">
                           <div className="panel-avatar-large">
-                            {nguoiDung.anh_dai_dien ? (
-                              <img src={`${SERVER_URL}${nguoiDung.anh_dai_dien}`} alt={nguoiDung.ho_ten} />
+                            {urlAnhDaiDien ? (
+                              <img src={urlAnhDaiDien} alt={nguoiDung.ho_ten} />
                             ) : (
                               chuCaiDau
                             )}

@@ -23,9 +23,13 @@ const layTheLoaiTheoKhuVuc = async ({ hinh_thuc_ban, loai_sach }) => {
     const result = await request.query(`
         SELECT DISTINCT tl.ma_the_loai, tl.ten_the_loai
         FROM TheLoai tl
-        INNER JOIN SachTheLoai stl ON tl.ma_the_loai = stl.ma_the_loai
-        INNER JOIN Sach s ON stl.ma_sach = s.ma_sach
-        WHERE ${dieuKien.join(' AND ')}
+        WHERE EXISTS (
+            SELECT 1
+            FROM Sach s
+            LEFT JOIN SachTheLoai stl ON s.ma_sach = stl.ma_sach
+            WHERE ${dieuKien.join(' AND ')}
+              AND (stl.ma_the_loai = tl.ma_the_loai OR s.ma_the_loai = tl.ma_the_loai)
+        )
         ORDER BY tl.ten_the_loai ASC
     `);
     return result.recordset;
