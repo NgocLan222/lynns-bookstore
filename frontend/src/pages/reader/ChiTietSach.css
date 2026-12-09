@@ -1,5 +1,6 @@
 .book-detail-page {
   margin-top: 22px;
+  padding-bottom: 48px;
 }
 
 .detail-top-bar {
@@ -137,6 +138,67 @@
 
 .btn-heart.liked:hover {
   background: #ffe4e6;
+}
+
+/* Khu vực Gợi ý tác phẩm cùng tác giả / cùng thể loại */
+.related-books-section {
+  margin-top: 32px;
+}
+
+.related-books-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.related-books-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.related-books-sub {
+  font-size: 0.88rem;
+  color: var(--text-sub);
+  margin-top: 3px;
+}
+
+.related-books-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.related-tab-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--text-sub);
+  border: 1px solid var(--border-crystal);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.related-tab-btn.active,
+.related-tab-btn:hover {
+  background: var(--crystal-gradient);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.related-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 22px;
 }
 
 @media (max-width: 768px) {

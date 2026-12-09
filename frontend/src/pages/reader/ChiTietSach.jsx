@@ -1,10 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Star, Eye, Heart, Coins, CheckCircle, Headphones } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Star,
+  Eye,
+  Heart,
+  Coins,
+  CheckCircle,
+  Headphones,
+  Sparkles,
+  ArrowRight,
+} from 'lucide-react';
 import axiosClient, { SERVER_URL } from '../../api/axiosClient';
 import { useAuth } from '../../context/AuthContext';
 import DanhSachChuong from '../../components/docGia/DanhSachChuong';
 import KhuVucDanhGia from '../../components/docGia/KhuVucDanhGia';
+import TheSach from '../../components/dungChung/TheSach';
 import './ChiTietSach.css';
 
 const ChiTietSach = () => {
@@ -20,6 +32,9 @@ const ChiTietSach = () => {
   });
   const [dangMua, setDangMua] = useState(false);
   const [moRongMoTa, setMoRongMoTa] = useState(false);
+
+  const [sachGoiY, setSachGoiY] = useState({ cungTacGia: [], cungTheLoai: [] });
+  const [tabGoiY, setTabGoiY] = useState('tat_ca');
 
   const taiChiTiet = async () => {
     try {
@@ -41,13 +56,46 @@ const ChiTietSach = () => {
   };
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setMoRongMoTa(false);
+    setTabGoiY('tat_ca');
     taiChiTiet();
   }, [id]);
 
   useEffect(() => {
     taiSoHuu();
   }, [id, nguoiDung]);
+
+  useEffect(() => {
+    if (!sach?.ma_sach) return;
+
+    const taiGoiY = async () => {
+      const maTheLoaiChinh = sach.danh_sach_the_loai?.[0]?.ma_the_loai || sach.ma_the_loai;
+      try {
+        const [resTacGia, resTheLoai] = await Promise.all([
+          sach.ma_tac_gia
+            ? axiosClient.get('/sach', { params: { ma_tac_gia: sach.ma_tac_gia, gioi_han: 6 } })
+            : Promise.resolve({ du_lieu: { danh_sach: [] } }),
+          maTheLoaiChinh
+            ? axiosClient.get('/sach', { params: { ma_the_loai: maTheLoaiChinh, gioi_han: 8 } })
+            : Promise.resolve({ du_lieu: { danh_sach: [] } }),
+        ]);
+
+        const dsTacGia = (resTacGia.du_lieu?.danh_sach || []).filter(
+          (item) => item.ma_sach !== sach.ma_sach
+        );
+        const dsTheLoai = (resTheLoai.du_lieu?.danh_sach || []).filter(
+          (item) => item.ma_sach !== sach.ma_sach
+        );
+
+        setSachGoiY({ cungTacGia: dsTacGia, cungTheLoai: dsTheLoai });
+      } catch {
+        setSachGoiY({ cungTacGia: [], cungTheLoai: [] });
+      }
+    };
+
+    taiGoiY();
+  }, [sach]);
 
   const xuLyQuayLai = () => {
     navigate('/');
@@ -89,6 +137,7 @@ const ChiTietSach = () => {
 
   const laSachNghe = sach.loai_sach === 'SACH_NOI';
   const chuongDauTien = sach.danh_sach_chuong?.[0];
+  const maTheLoaiChinh = sach.danh_sach_the_loai?.[0]?.ma_the_loai || sach.ma_the_loai;
 
   const GIOI_HAN_MO_TA = 280;
   const moTaGoc = sach.mo_ta || 'Chưa có mô tả tóm tắt cho tác phẩm này.';
@@ -98,6 +147,21 @@ const ChiTietSach = () => {
     moTaQuaDai && !moRongMoTa
       ? `${moTaGoc.slice(0, viTriCat > 0 ? viTriCat : GIOI_HAN_MO_TA)}...`
       : moTaGoc;
+
+  // Gộp và loại trùng giữa tác phẩm cùng tác giả & cùng thể loại
+  const dsHopNhat = [...sachGoiY.cungTacGia];
+  sachGoiY.cungTheLoai.forEach((item) => {
+    if (!dsHopNhat.some((daCo) => daCo.ma_sach === item.ma_sach)) {
+      dsHopNhat.push(item);
+    }
+  });
+
+  const danhSachGoiY =
+    tabGoiY === 'tac_gia'
+      ? sachGoiY.cungTacGia.slice(0, 5)
+      : tabGoiY === 'the_loai'
+      ? sachGoiY.cungTheLoai.slice(0, 5)
+      : dsHopNhat.slice(0, 5);
 
   return (
     <div className="container book-detail-page">
@@ -224,6 +288,67 @@ const ChiTietSach = () => {
       />
 
       <KhuVucDanhGia maSach={sach.ma_sach} onCapNhatSach={taiChiTiet} />
+
+      {dsHopNhat.length > 0 && (
+        <section className="related-books-section">
+          <div className="related-books-header">
+            <div>
+              <h2 className="related-books-title">
+                <Sparkles size={19} color="var(--primary-blue)" /> Có thể bạn cũng thích
+              </h2>
+              <p className="related-books-sub">
+                Gợi ý các tác phẩm khác cùng tác giả {sach.ten_tac_gia} hoặc cùng thể loại
+              </p>
+            </div>
+
+            <div className="related-books-tabs">
+              <button
+                type="button"
+                className={`related-tab-btn ${tabGoiY === 'tat_ca' ? 'active' : ''}`}
+                onClick={() => setTabGoiY('tat_ca')}
+              >
+                Tất cả ({dsHopNhat.length})
+              </button>
+
+              {sachGoiY.cungTacGia.length > 0 && (
+                <button
+                  type="button"
+                  className={`related-tab-btn ${tabGoiY === 'tac_gia' ? 'active' : ''}`}
+                  onClick={() => setTabGoiY('tac_gia')}
+                >
+                  Cùng tác giả ({sachGoiY.cungTacGia.length})
+                </button>
+              )}
+
+              {sachGoiY.cungTheLoai.length > 0 && (
+                <button
+                  type="button"
+                  className={`related-tab-btn ${tabGoiY === 'the_loai' ? 'active' : ''}`}
+                  onClick={() => setTabGoiY('the_loai')}
+                >
+                  Cùng thể loại ({sachGoiY.cungTheLoai.length})
+                </button>
+              )}
+
+              {maTheLoaiChinh && (
+                <Link
+                  to={`/kham-pha?ma_the_loai=${maTheLoaiChinh}`}
+                  className="btn-outline"
+                  style={{ padding: '6px 12px', fontSize: '0.84rem' }}
+                >
+                  Xem thêm <ArrowRight size={14} />
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="related-books-grid">
+            {danhSachGoiY.map((item) => (
+              <TheSach key={item.ma_sach} sach={item} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };
