@@ -20,6 +20,14 @@ axiosClient.interceptors.request.use((config) => {
 axiosClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || '';
+
+    if (status === 401 && !url.includes('/auth/dang-nhap') && localStorage.getItem('token')) {
+      localStorage.removeItem('token');
+      window.location.href = '/dang-nhap';
+    }
+
     const duLieuLoi = error.response?.data || {
       thong_bao: 'Không thể kết nối tới máy chủ.',
     };

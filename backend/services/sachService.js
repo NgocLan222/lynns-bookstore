@@ -6,14 +6,16 @@ const taoLoi = (statusCode, message) => {
     return err;
 };
 
+const chuanHoaKhoangTrang = (str = '') =>
+    String(str).normalize('NFC').replace(/\s+/g, ' ').trim();
+
 const boDauTiengViet = (str = '') =>
-    str
+    chuanHoaKhoangTrang(str)
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd')
         .replace(/Đ/g, 'D')
-        .toLowerCase()
-        .trim();
+        .toLowerCase();
 
 const chuanHoaDanhSachTheLoai = (duLieu) => {
     let raw = duLieu.danh_sach_ma_the_loai;
@@ -107,15 +109,16 @@ const layDanhSachSach = async (boLoc) => {
         dieuKien.push('s.ma_tac_gia = @ma_tac_gia');
     }
     if (tu_khoa && tu_khoa.trim()) {
-        const tuKhoaGoc = `%${tu_khoa.trim()}%`;
-        const tuKhoaKhongDau = `%${boDauTiengViet(tu_khoa)}%`;
+        const tuKhoaChuan = chuanHoaKhoangTrang(tu_khoa);
+        const tuKhoaGoc = `%${tuKhoaChuan}%`;
+        const tuKhoaKhongDau = `%${boDauTiengViet(tuKhoaChuan)}%`;
         request.input('tu_khoa', sql.NVarChar(255), tuKhoaGoc);
         request.input('tu_khoa_kd', sql.NVarChar(255), tuKhoaKhongDau);
         dieuKien.push(`(
-            s.tieu_de COLLATE Vietnamese_CI_AI LIKE @tu_khoa
-            OR tg.ten_tac_gia COLLATE Vietnamese_CI_AI LIKE @tu_khoa
-            OR REPLACE(REPLACE(s.tieu_de, N'đ', 'd'), N'Đ', 'D') COLLATE Vietnamese_CI_AI LIKE @tu_khoa_kd
-            OR REPLACE(REPLACE(tg.ten_tac_gia, N'đ', 'd'), N'Đ', 'D') COLLATE Vietnamese_CI_AI LIKE @tu_khoa_kd
+            s.tieu_de COLLATE Vietnamese_CI_AS LIKE @tu_khoa
+            OR tg.ten_tac_gia COLLATE Vietnamese_CI_AS LIKE @tu_khoa
+            OR REPLACE(REPLACE(s.tieu_de, N'đ', N'd'), N'Đ', N'D') COLLATE Vietnamese_CI_AI LIKE @tu_khoa_kd
+            OR REPLACE(REPLACE(tg.ten_tac_gia, N'đ', N'd'), N'Đ', N'D') COLLATE Vietnamese_CI_AI LIKE @tu_khoa_kd
         )`);
     }
 
@@ -205,7 +208,7 @@ const taoSach = async (duLieu) => {
     const loai = loai_sach === 'SACH_NOI' ? 'SACH_NOI' : 'SACH_DOC';
 
     const result = await pool.request()
-        .input('tieu_de', sql.NVarChar(255), tieu_de.trim())
+        .input('tieu_de', sql.NVarChar(255), chuanHoaKhoangTrang(tieu_de))
         .input('mo_ta', sql.NVarChar(sql.MAX), mo_ta || null)
         .input('anh_bia', sql.VarChar(255), anh_bia || null)
         .input('ma_tac_gia', sql.Int, parseInt(ma_tac_gia, 10))
@@ -261,7 +264,7 @@ const capNhatSach = async (ma_sach, duLieu) => {
 
     const result = await pool.request()
         .input('ma_sach', sql.Int, ma_sach)
-        .input('tieu_de', sql.NVarChar(255), duLieu.tieu_de ? duLieu.tieu_de.trim() : sachCu.tieu_de)
+        .input('tieu_de', sql.NVarChar(255), duLieu.tieu_de ? chuanHoaKhoangTrang(duLieu.tieu_de) : sachCu.tieu_de)
         .input('mo_ta', sql.NVarChar(sql.MAX), duLieu.mo_ta !== undefined ? duLieu.mo_ta : sachCu.mo_ta)
         .input('anh_bia', sql.VarChar(255), duLieu.anh_bia || sachCu.anh_bia)
         .input('ma_tac_gia', sql.Int, duLieu.ma_tac_gia ? parseInt(duLieu.ma_tac_gia, 10) : sachCu.ma_tac_gia)

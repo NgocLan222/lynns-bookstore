@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Lock, Unlock, UserPlus, Shield, Users, X } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 import { useAuth } from '../../context/AuthContext';
+import { khopTimKiemTiengViet } from '../../utils/tiengViet';
 import './QuanLyNguoiDung.css';
 
 const SO_DONG_MOI_TRANG = 10;
@@ -86,9 +87,9 @@ const QuanLyNguoiDung = () => {
 
   const dsLoc = dsNguoiDung.filter(
     (u) =>
-      u.ten_dang_nhap.toLowerCase().includes(tuKhoa.toLowerCase()) ||
-      u.ho_ten.toLowerCase().includes(tuKhoa.toLowerCase()) ||
-      u.email.toLowerCase().includes(tuKhoa.toLowerCase())
+      khopTimKiemTiengViet(u.ten_dang_nhap, tuKhoa) ||
+      khopTimKiemTiengViet(u.ho_ten, tuKhoa) ||
+      khopTimKiemTiengViet(u.email, tuKhoa)
   );
 
   const dsAdmin = dsLoc.filter((u) => u.vai_tro === 'admin');

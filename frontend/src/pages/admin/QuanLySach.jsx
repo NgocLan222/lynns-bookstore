@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import axiosClient, { SERVER_URL } from '../../api/axiosClient';
 import QuanLyChuongModal from '../../components/admin/QuanLyChuongModal';
+import { khopTimKiemTiengViet } from '../../utils/tiengViet';
 import './QuanLySach.css';
 
 const TAB_KHU_VUC = [
@@ -111,9 +112,8 @@ const QuanLySach = () => {
       }
 
       if (tuKhoa.trim()) {
-        const kw = tuKhoa.toLowerCase().trim();
-        const khopTen = s.tieu_de?.toLowerCase().includes(kw);
-        const khopTg = s.ten_tac_gia?.toLowerCase().includes(kw);
+        const khopTen = khopTimKiemTiengViet(s.tieu_de, tuKhoa);
+        const khopTg = khopTimKiemTiengViet(s.ten_tac_gia, tuKhoa);
         if (!khopTen && !khopTg) return false;
       }
 
@@ -340,12 +340,17 @@ const QuanLySach = () => {
                 s.danh_sach_the_loai?.length > 0
                   ? s.danh_sach_the_loai
                   : [{ ma_the_loai: s.ma_the_loai, ten_the_loai: s.ten_the_loai }];
+              const urlAnhBia = s.anh_bia
+                ? s.anh_bia.startsWith('http')
+                  ? s.anh_bia
+                  : `${SERVER_URL}${s.anh_bia}`
+                : '';
 
               return (
                 <tr key={s.ma_sach}>
                   <td>
-                    {s.anh_bia ? (
-                      <img src={`${SERVER_URL}${s.anh_bia}`} alt={s.tieu_de} className="book-admin-cover" />
+                    {urlAnhBia ? (
+                      <img src={urlAnhBia} alt={s.tieu_de} className="book-admin-cover" />
                     ) : (
                       <div className="book-admin-cover" />
                     )}

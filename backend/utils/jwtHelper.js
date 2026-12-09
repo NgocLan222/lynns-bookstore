@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken');
 
 const taoToken = (payload) => {
-    return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '7d' });
+    const thoiHan = payload.vai_tro === 'admin' ? '60m' : '2d';
+    return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: thoiHan });
 };
 
 const giaiMaToken = (token) => {
