@@ -19,6 +19,7 @@ const ChiTietSach = () => {
     da_yeu_thich: false,
   });
   const [dangMua, setDangMua] = useState(false);
+  const [moRongMoTa, setMoRongMoTa] = useState(false);
 
   const taiChiTiet = async () => {
     try {
@@ -40,6 +41,7 @@ const ChiTietSach = () => {
   };
 
   useEffect(() => {
+    setMoRongMoTa(false);
     taiChiTiet();
   }, [id]);
 
@@ -88,12 +90,20 @@ const ChiTietSach = () => {
   const laSachNghe = sach.loai_sach === 'SACH_NOI';
   const chuongDauTien = sach.danh_sach_chuong?.[0];
 
+  const GIOI_HAN_MO_TA = 280;
+  const moTaGoc = sach.mo_ta || 'Chưa có mô tả tóm tắt cho tác phẩm này.';
+  const moTaQuaDai = moTaGoc.length > GIOI_HAN_MO_TA;
+  const viTriCat = moTaGoc.lastIndexOf(' ', GIOI_HAN_MO_TA);
+  const moTaHienThi =
+    moTaQuaDai && !moRongMoTa
+      ? `${moTaGoc.slice(0, viTriCat > 0 ? viTriCat : GIOI_HAN_MO_TA)}...`
+      : moTaGoc;
+
   return (
     <div className="container book-detail-page">
       <div className="detail-top-bar">
         <button type="button" className="btn-back-crystal" onClick={xuLyQuayLai}>
           <ArrowLeft size={16} />
-          
         </button>
       </div>
 
@@ -157,7 +167,18 @@ const ChiTietSach = () => {
             </span>
           </div>
 
-          <p className="detail-desc">{sach.mo_ta || 'Chưa có mô tả tóm tắt cho tác phẩm này.'}</p>
+          <p className="detail-desc">
+            {moTaHienThi}
+            {moTaQuaDai && (
+              <button
+                type="button"
+                className="btn-toggle-desc"
+                onClick={() => setMoRongMoTa((prev) => !prev)}
+              >
+                {moRongMoTa ? 'Thu gọn' : 'Đọc thêm'}
+              </button>
+            )}
+          </p>
 
           <div className="detail-actions">
             {chuongDauTien && (

@@ -104,6 +104,23 @@
   margin-top: 4px;
 }
 
+.btn-toggle-desc {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 6px;
+  color: var(--primary-blue);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  display: inline;
+}
+
+.btn-toggle-desc:hover {
+  text-decoration: underline;
+}
+
 .detail-actions {
   margin-top: auto;
   padding-top: 16px;
